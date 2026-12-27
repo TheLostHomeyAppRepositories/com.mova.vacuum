@@ -1,4 +1,8 @@
 {
+  "1.1.5": {
+    "en": "Vacuum and mop jobs that dock between vacuuming and mopping no longer fire Cleaning finished at that first dock. The job stays in progress until mopping finishes, or until a 10-minute hold ends if mopping never starts.",
+    "nl": "Stofzuig- en dweilbeurten die tussen stofzuigen en dweilen aan het station komen, laten Schoonmaakbeurt voltooid niet meer afgaan bij dat eerste dock. De beurt blijft bezig tot het dweilen klaar is, of tot een wachttijd van 10 minuten afloopt als het dweilen niet start."
+  },
   "1.1.4": {
     "en": "Water level on robots that report mop wetness now follows that setting, so the Homey picker stays on the level you chose. Added Cleaning finished and a condition for a cleaning job in progress.",
     "nl": "Waterstand op robots die dweilnatheid melden volgt nu die instelling, zodat de Homey-kiezer op het gekozen niveau blijft. Schoonmaakbeurt voltooid en een voorwaarde voor een lopende schoonmaakbeurt toegevoegd."
