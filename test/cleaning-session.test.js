@@ -421,6 +421,44 @@ test('recharge with task still non-zero still holds the session', () => {
   assert.strictEqual(finishes(events), 1);
 });
 
+test('MOVA drying state 7 on the first dock does not count as a mop phase', () => {
+  const t0 = 1_700_000_000_000;
+  const { events, session } = runTrace([
+    { boot: true, now: t0, snapshot: snap({ taskStatus: 3, status: 101, state: 2, chargingState: 2, cleaningMode: 2 }) },
+    { now: t0 + 30_000, snapshot: snap({ taskStatus: 0, status: 6, state: 7, chargingState: 1, cleaningMode: 2 }) },
+    { now: t0 + 60_000, snapshot: snap({ taskStatus: 0, status: 104, state: 7, chargingState: 1, cleaningMode: 2 }) },
+    { now: t0 + 180_000, snapshot: snap({ taskStatus: 3, status: 18, state: 5, chargingState: 2, cleaningMode: 2 }) },
+    { now: t0 + 210_000, snapshot: snap({ taskStatus: 0, status: 6, state: 6, chargingState: 1, cleaningMode: 2 }) },
+  ]);
+  assert.strictEqual(events[1].finished, false);
+  assert.strictEqual(events[1].inProgress, true);
+  assert.strictEqual(events[2].finished, false);
+  assert.strictEqual(events[2].inProgress, true);
+  assert.strictEqual(events[3].started, false);
+  assert.strictEqual(events[3].inProgress, true);
+  assert.strictEqual(events[4].finished, true);
+  assert.strictEqual(finishes(events), 1);
+  assert.strictEqual(isCleaningJobInProgress(session), false);
+});
+
+test('MOVA mopping state 5 counts as the mop pass and finishes once', () => {
+  const t0 = 1_700_000_000_000;
+  const { events, session } = runTrace([
+    { boot: true, now: t0, snapshot: snap({ taskStatus: 3, status: 101, state: 2, chargingState: 2, cleaningMode: 2 }) },
+    { now: t0 + 30_000, snapshot: snap({ taskStatus: 0, status: 6, state: 7, chargingState: 1, cleaningMode: 2 }) },
+    { now: t0 + 180_000, snapshot: snap({ taskStatus: 3, status: 18, state: 5, chargingState: 2, cleaningMode: 2 }) },
+    { now: t0 + 210_000, snapshot: snap({ taskStatus: 0, status: 6, state: 7, chargingState: 1, cleaningMode: 2 }) },
+  ]);
+  assert.strictEqual(events[1].finished, false);
+  assert.strictEqual(events[1].inProgress, true);
+  assert.strictEqual(events[2].started, false);
+  assert.strictEqual(events[2].inProgress, true);
+  assert.strictEqual(events[3].finished, true);
+  assert.strictEqual(events[3].inProgress, false);
+  assert.strictEqual(finishes(events), 1);
+  assert.strictEqual(isCleaningJobInProgress(session), false);
+});
+
 test('mop-pass hold times out and then finishes if mopping never starts', () => {
   const t0 = 1_700_000_000_000;
   const { events, session } = runTrace([
